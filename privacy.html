@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy · World Heritage Spot</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#fbfbf8;--fg:#1b2a33;--muted:#566670;--line:#dadfdb;--seal:#c32f27;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#131e27;--fg:#e8ecea;--muted:#9aa9b1;--line:#2c3c47;--seal:#ec5a4e;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans CJK SC","PingFang SC","Hiragino Sans","Noto Sans Arabic",sans-serif}
+main{max-width:40em;margin:0 auto;padding-block:32px 48px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:26px;margin:0;flex:1}
+select{padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;font-size:14px}
+ul{padding-inline-start:20px;display:grid;gap:10px}
+p{color:var(--muted)}
+a{color:var(--seal)}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="h">Privacy</h1><select id="lang" aria-label="Language"></select></header>
+  <p id="app">World Heritage Spot</p>
+  <ul id="pv"></ul>
+  <p id="contact"></p>
+  <p id="date"></p>
+  <p><a href="/" id="home">World Heritage Spot</a></p>
+</main>
+<script src="/i18n.js"></script>
+<script>
+(function(){
+  var X={
+    zh:{c:'如有隐私相关的问题或删除数据的请求，可以在网站的“我的”页面直接删除账号，或通过 {g} 联系我们。',d:'最后更新：2027 年 1 月 2 日',h:'回到首页'},
+    en:{c:'For privacy questions or data requests, delete your account from the Me page, or contact us through {g}.',d:'Last updated: 2 January 2027',h:'Go to home'},
+    fr:{c:'Pour toute question ou demande concernant vos données, supprimez votre compte depuis la page Moi, ou contactez-nous via {g}.',d:'Dernière mise à jour : 2 janvier 2027',h:'Accueil'},
+    es:{c:'Para preguntas o solicitudes sobre tus datos, elimina tu cuenta desde la página Yo o contáctanos a través de {g}.',d:'Última actualización: 2 de enero de 2027',h:'Ir al inicio'},
+    ru:{c:'По вопросам конфиденциальности удалите аккаунт в разделе «Я» или свяжитесь с нами через {g}.',d:'Обновлено: 2 января 2027 г.',h:'На главную'},
+    ar:{c:'للأسئلة أو الطلبات المتعلقة ببياناتك، احذف حسابك من صفحة «حسابي» أو تواصل معنا عبر {g}.',d:'آخر تحديث: 2 يناير 2027',h:'الصفحة الرئيسية'},
+    ja:{c:'プライバシーに関するご質問やデータの削除は、マイページからアカウントを削除するか、{g} からご連絡ください。',d:'最終更新：2027年1月2日',h:'ホームへ'}
+  };
+  var G='<a href="https://github.com/whspot/world-heritage-spot/issues" target="_blank" rel="noopener">GitHub Issues</a>';
+  var L=window.WHS_LANGS,I=window.WHS_I18N,sel=document.getElementById('lang');
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var saved;try{saved=JSON.parse(localStorage.getItem('whs-lang'))}catch(e){}
+  var lang=saved&&L[saved]?saved:((navigator.languages||[]).map(function(l){return l.slice(0,2)}).filter(function(l){return L[l]})[0]||'en');
+  sel.innerHTML=Object.keys(L).map(function(k){return '<option value="'+k+'">'+L[k]+'</option>'}).join('');
+  function render(){
+    var t=I[lang],x=X[lang];sel.value=lang;
+    document.documentElement.lang=lang==='zh'?'zh-Hans':lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    document.getElementById('h').textContent=t.privacy;document.title=t.privacy+' · World Heritage Spot';
+    document.getElementById('pv').innerHTML=t.pv.map(function(s){return '<li>'+esc(s)+'</li>'}).join('');
+    document.getElementById('contact').innerHTML=esc(x.c).replace('{g}',G);
+    document.getElementById('date').textContent=x.d;document.getElementById('home').textContent=x.h;
+  }
+  sel.onchange=function(){lang=sel.value;try{localStorage.setItem('whs-lang',JSON.stringify(lang))}catch(e){}render()};
+  render();
+})();
+</script>
+</body>
+</html>
