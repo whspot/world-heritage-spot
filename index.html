@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>World Heritage Spot</title>
+<meta name="description" content="Map every UNESCO World Heritage site you have visited, in seven languages, and share your log.">
+<meta property="og:title" content="World Heritage Spot">
+<meta property="og:description" content="Map every World Heritage site you have visited and share your log.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c32f27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="mapwrap">
+    <canvas id="map" role="img"></canvas>
+    <div id="tip" hidden></div>
+    <div class="zoom">
+      <button id="zin">＋</button><button id="zout">－</button><button id="zhome">⌂</button>
+    </div>
+    <div class="legend">
+      <span><i class="s"></i><span data-t="visited"></span></span>
+      <span id="lgWish"><i class="w"></i><span data-t="wish"></span></span>
+      <span><i class="c0"></i><span data-t="cultural"></span></span>
+      <span><i class="c1"></i><span data-t="natural"></span></span>
+      <span><i class="c2"></i><span data-t="mixed"></span></span>
+      <label><input type="checkbox" id="showDates" checked><span data-t="showDates"></span></label>
+    </div>
+  </div>
+  <aside id="panel">
+    <header class="pad">
+      <div class="brand">
+        <a class="logo" href="/" aria-label="World Heritage Spot"><img src="/icon.svg" alt="" width="32" height="32"></a>
+        <div class="bt"><h1 id="brandName">World Heritage Spot</h1><div id="sub" class="sub"></div></div>
+        <select id="lang" aria-label="Language"></select>
+      </div>
+      <div class="cnt"><b id="nDone">0</b><span> / <span id="nAll"></span></span><div class="bar" aria-hidden="true"><span id="barFill"></span></div><button id="shareBtn" class="mini" data-t="share"></button></div>
+      <div class="stats" id="stats"></div>
+      <div id="notice" hidden></div>
+    </header>
+    <div class="tabs pad" role="tablist" id="tabs"></div>
+    <div class="view" id="vLog"><div class="pad" id="log"></div></div>
+    <div class="view" id="vList" hidden>
+      <div class="filters pad">
+        <input id="q" type="search" autocomplete="off">
+        <div class="chips" id="chips"></div>
+        <div class="frow"><select id="region"></select><select id="country"></select><span class="hits" id="hits"></span></div>
+        <div class="frow" id="batchRow"><button class="mini" id="batchToggle"></button><span class="hint" id="batchHint" hidden></span></div>
+      </div>
+      <div class="pad" id="list"></div>
+      <div class="batchbar pad" id="batchBar" hidden><select id="batchYear"></select><button class="press" id="batchGo"></button></div>
+    </div>
+    <div class="view" id="vWish" hidden><div class="pad" id="wishes"></div></div>
+    <div class="view" id="vMe" hidden><div class="pad" id="me"></div></div>
+    <div class="view" id="vShare" hidden><div class="pad" id="share"></div></div>
+    <div class="view" id="vDetail" hidden><div class="pad" id="detail"></div></div>
+  </aside>
+</div>
+<script src="/config.js"></script>
+<script src="/i18n.js"></script>
+<script src="/data/map.js" defer></script>
+<script src="/vendor/supabase.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
