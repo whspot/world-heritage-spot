@@ -181,13 +181,23 @@ function renderMe(){if(!canWrite){$('me').innerHTML=`<div class="block"><p class
   <label class="c"><input type="checkbox" id="ps"${p.show_notes?' checked':''}><span>${t('showNotes')}</span></label>
   <button class="press" type="submit">${t('save')}</button><div id="pmsg" hidden></div></form>
   ${p.is_public?`<div class="linkbox" dir="ltr">${esc(url)}</div>`:''}
-  <div class="form"><button class="ghost" id="exp">${t('exportData')}</button>${live?`<button class="ghost" id="out">${t('signOut')}</button>`:''}<button class="lnk bad" id="del">${t('deleteAcc')}</button><div id="delBox" hidden></div></div>${privacy()}</div>`;
-  $('pf').onsubmit=saveMe;$('exp').onclick=exportData;const o=$('out');if(o)o.onclick=api.signOut;
+  <div class="form"><button class="ghost" id="exp">${t('exportData')}</button><label class="ghost" style="text-align:center;cursor:pointer">${t('importData')}<input type="file" id="imp" accept=".json,application/json" hidden></label><div id="impMsg" hidden></div>${live?`<button class="ghost" id="out">${t('signOut')}</button>`:''}<button class="lnk bad" id="del">${t('deleteAcc')}</button><div id="delBox" hidden></div></div>${privacy()}</div>`;
+  $('pf').onsubmit=saveMe;$('exp').onclick=exportData;$('imp').onchange=importData;const o=$('out');if(o)o.onclick=api.signOut;
   $('del').onclick=()=>{const b=$('delBox');b.hidden=false;b.innerHTML=`<label class="f">${t('deleteQ')}<input id="delIn" dir="ltr" autocapitalize="none"></label><button class="press" id="delGo" disabled style="margin-top:8px">${t('deleteGo')}</button>`;$('delIn').oninput=e=>{$('delGo').disabled=e.target.value!==profile.handle};$('delGo').onclick=async()=>{try{await api.deleteAccount();location.href='/'}catch(_){setNotice(t('saveFail'))}}}}
 const privacy=()=>`<div class="form"><h3>${t('privacy')}</h3><ul class="pv">${t('pv').map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="src" href="/privacy">${t('privacy')} ↗</a></div>`;
 async function saveMe(e){e.preventDefault();const h=$('ph').value.trim().toLowerCase(),msg=$('pmsg');msg.hidden=false;if(!/^[a-z0-9][a-z0-9_-]{2,23}$/.test(h)){msg.className='err';msg.textContent=t('handleBad');return}
   const p={handle:h,display_name:$('pn').value.trim()||null,is_public:$('pp').checked,date_precision:$('pd').value,delay_days:+$('pl').value,show_notes:$('ps').checked};
   try{await api.saveProfile(p);Object.assign(profile,p);renderMe();const m=$('pmsg');m.hidden=false;m.className='ok';m.textContent=t('saved')}catch(er){msg.className='err';msg.textContent=er&&er.code==='23505'?t('handleTaken'):t('saveFail')}}
+async function importData(e){const f=e.target.files[0],msg=$('impMsg');e.target.value='';if(!f)return;msg.hidden=false;msg.className='hintb';
+  let d;try{d=JSON.parse(await f.text())}catch(_){msg.className='err';msg.textContent=t('importBad');return}
+  const re=/^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$/,have=new Set([...visits.values()].flat().map(v=>v.s+'|'+v.d));
+  const rows=(Array.isArray(d&&d.visits)?d.visits:[]).map(v=>({site_id:+v.site_id,visited_on:String(v.date||''),note:String(v.note||'').slice(0,300),country:v.country&&/^[A-Z]{2}$/.test(v.country)?v.country:null,is_private:!!v.private})).filter(r=>byId.has(r.site_id)&&re.test(r.visited_on)&&!have.has(r.site_id+'|'+r.visited_on));
+  const ws=(Array.isArray(d&&d.wishes)?d.wishes:[]).map(Number).filter(i=>byId.has(i)&&!wishes.has(i));
+  if(!rows.length&&!ws.length){msg.textContent=t('importNone');return}
+  try{for(let i=0;i<rows.length;i+=300){const out=await api.addVisits(rows.slice(i,i+300));out.map(fromRow).forEach(v=>{if(!visits.has(v.s))visits.set(v.s,[]);visits.get(v.s).push(v)})}
+    for(const w of ws){await api.setWish(w,true);wishes.add(w)}
+    renderAll();const m=$('impMsg');if(m){m.hidden=false;m.className='ok';m.textContent=t('importDone',{n:rows.length})}}
+  catch(_){renderAll();const m=$('impMsg');if(m){m.hidden=false;m.className='err';m.textContent=t('saveFail')}}}
 function exportData(){const data={exported:new Date().toISOString(),profile,wishes:[...wishes],visits:[...visits.values()].flat().map(v=>({site_id:v.s,site:(namesEn[v.s]||[])[0],date:v.d,note:v.n,country:v.c,private:v.p}))},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='world-heritage-spot.json';a.click();URL.revokeObjectURL(a.href)}
 
 /* share */
