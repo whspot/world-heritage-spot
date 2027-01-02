@@ -22,7 +22,7 @@ async function setLang(l){lang=l;store.set('whs-lang',l);names=l==='en'?namesEn:
   document.documentElement.lang=l==='zh'?'zh-Hans':l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
   const dnEn=new Intl.DisplayNames(['en'],{type:'region'}),enc=c=>{try{return dnEn.of(c)}catch(e){return ''}};S.forEach(s=>{s.key=(sname(s)+' '+((namesEn[s.id]||[])[0]||'')+' '+s.c.map(c=>cname(c)+' '+enc(c)).join(' ')).toLowerCase()});
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
-  $('sub').textContent=t('tagline');$('zin').title=$('zin').ariaLabel=t('zoomIn');$('zout').title=$('zout').ariaLabel=t('zoomOut');$('zhome').title=$('zhome').ariaLabel=t('zoomHome');
+  $('sub').textContent=t('tagline');$('zin').title=$('zin').ariaLabel=t('zoomIn');$('zout').title=$('zout').ariaLabel=t('zoomOut');$('zhome').title=$('zhome').ariaLabel=t('zoomHome');if($('zbig'))bigLabel();
   $('map').setAttribute('aria-label',t('mapLabel'));$('q').placeholder=t('searchPh');$('q').setAttribute('aria-label',t('searchPh'));
   $('region').innerHTML=`<option value="-1">${t('allRegions')}</option>`+[0,1,2,3,4].map(i=>`<option value="${i}">${t('r'+i)}</option>`).join('');
   const cs=[...new Set(S.flatMap(s=>s.c))].map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],l));
@@ -115,12 +115,14 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.a
 cv.addEventListener('wheel',e=>{e.preventDefault();anim=null;const p=pos(e);zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),p[0],p[1])},{passive:false});
 cv.addEventListener('dblclick',e=>{const p=pos(e);zoomAt(2.2,p[0],p[1],true)});
 $('zin').onclick=()=>zoomAt(1.9,vw/2,vh/2,true);$('zout').onclick=()=>zoomAt(1/1.9,vw/2,vh/2,true);$('zhome').onclick=()=>fly(HOME_X,H/2,homeK());
+function bigLabel(){const on=$('app').classList.contains('bigmap');$('zbig').textContent=on?'⤡':'⤢';$('zbig').title=$('zbig').ariaLabel=t(on?'smallMap':'bigMap');$('zbig').setAttribute('aria-pressed',on)}
+$('zbig').onclick=()=>{$('app').classList.toggle('bigmap');bigLabel()};
 $('showDates').onchange=e=>{showDates=e.target.checked;store.set('whs-dates',showDates);dirty=true};
 new ResizeObserver(resize).observe(wrap);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',readColors);
 
 /* panels */
 const VIEWS={log:'vLog',list:'vList',wish:'vWish',me:'vMe',share:'vShare',detail:'vDetail'};
-function setTab(x){tab=x;dirty=true;for(const k2 in VIEWS)$(VIEWS[k2]).hidden=k2!==x;renderTabs()}
+function setTab(x){tab=x;dirty=true;for(const k2 in VIEWS)$(VIEWS[k2]).hidden=k2!==x;$('app').classList.toggle('focus',['detail','share','me'].includes(x));renderTabs()}
 function renderTabs(){const items=pub?[['log','tabLog'],['list','tabList']]:[['log','tabLog'],['list','tabList'],['wish','tabWish'],['me','tabMe']];
   $('tabs').innerHTML=items.map(([k2,l])=>`<button role="tab" data-tab="${k2}" aria-selected="${tab===k2}">${t(l)}</button>`).join('')}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;sel=null;setTab(b.dataset.tab);if(b.dataset.tab==='me')renderMe()};
@@ -155,12 +157,13 @@ function renderDetail(){const s=sel;if(!s)return;const vs=(visits.get(s.id)||[])
   const stamp=d=>{const[y,m,dd]=d.split('-');return `<div class="stamp" aria-hidden="true"><div>${y}<b>${m?(+m)+(dd?'/'+(+dd):''):'✓'}</b></div></div>`};
   let h=`<div class="block"><button class="back" id="back">${document.documentElement.dir==='rtl'?'→':'←'} ${t('back')}</button><div><h2>${esc(nm)}</h2>${en&&en!==nm?`<div class="en" dir="ltr">${esc(en)}</div>`:''}</div>
   <div class="meta"><span class="tag"><i class="c${s.cat}"></i>${t(['culturalLong','naturalLong','mixedLong'][s.cat])}</span><span>${esc(s.c.map(cname).join(', '))}</span><span>${t('inscribed',{n:s.year})}</span>${s.danger?`<span class="danger">${t('danger')}</span>`:''}</div>
-  ${desc?`<p class="desc">${esc(desc)}</p>`:''}<div class="acts">${!pub&&canWrite?`<button class="wishb" id="wishb" aria-pressed="${wishes.has(s.id)}">${wishes.has(s.id)?t('inWish'):t('addWish')}</button>`:''}<a class="src" href="https://whc.unesco.org/${ul}/list/${s.id}" target="_blank" rel="noopener">${t('unesco')} ↗</a></div>`;
+`;
+  const tail=`<div class="acts">${!pub&&canWrite?`<button class="wishb" id="wishb" aria-pressed="${wishes.has(s.id)}">${wishes.has(s.id)?t('inWish'):t('addWish')}</button>`:''}<a class="src" href="https://whc.unesco.org/${ul}/list/${s.id}" target="_blank" rel="noopener">${t('unesco')} ↗</a></div>${desc?`<details class="about"><summary>${t('about')}</summary><p class="desc">${esc(desc)}</p></details>`:''}`;
   if(vs.length)h+='<div class="vlist">'+vs.map(v=>`<div class="visit">${stamp(v.d)}<span class="vd">${esc(fmt(v.d))}${v.c?' · '+esc(cname(v.c)):''}</span>${canWrite?`<span><button class="lnk" data-edit="${v.id}">${t('edit')}</button> <button class="lnk" data-del="${v.id}">${t('del')}</button></span>`:'<span></span>'}<div class="vn">${esc(v.n)}</div>${confirmId===v.id?`<div class="confirm">${t('delQ')}<button class="lnk bad" data-yes="${v.id}">${t('delYes')}</button><button class="lnk" data-no="1">${t('cancel')}</button></div>`:''}</div>`).join('')+'</div>';
   if(canWrite){const v=editing?vs.find(x=>x.id===editing):null;h+=`<form id="vf"><h3>${v?t('editVisit'):vs.length?t('again'):t('checkIn')}</h3>${dateFields(v?v.d:'')}`;if(s.c.length>1)h+=`<label class="f">${t('whichCountry')}<select id="fc"><option value="">${t('unspecified')}</option>${s.c.map(c=>`<option value="${c}"${v&&v.c===c?' selected':''}>${esc(cname(c))}</option>`).join('')}</select></label>`;
     h+=`<label class="f">${t('note')}<textarea id="fn" maxlength="300" placeholder="${esc(t('notePh'))}">${v?esc(v.n):''}</textarea></label><label class="c"><input type="checkbox" id="fp"${v&&v.p?' checked':''}><span>${t('privateVisit')}</span></label><button class="press" id="fgo" type="submit">${v?t('saveEdit'):t('press')}</button>${v?`<button class="lnk" type="button" id="fcancel">${t('cancel')}</button>`:''}<div id="ferr" class="err" hidden></div></form>`}
   else if(!pub)h+=`<div class="form"><p class="hintb">${t('loginToUse')}</p><button class="press" id="signin2">${t('signIn')}</button></div>`;
-  $('detail').innerHTML=h+'</div>';$('back').onclick=()=>{sel=null;editing=confirmId=null;setTab(backTo)};const f=$('vf');if(f)f.onsubmit=submit;const c=$('fcancel');if(c)c.onclick=()=>{editing=null;renderDetail()};const si=$('signin2');if(si)si.onclick=api.signIn;const wb=$('wishb');if(wb)wb.onclick=toggleWish}
+  $('detail').innerHTML=h+tail+'</div>';$('back').onclick=()=>{sel=null;editing=confirmId=null;setTab(backTo)};const f=$('vf');if(f)f.onsubmit=submit;const c=$('fcancel');if(c)c.onclick=()=>{editing=null;renderDetail()};const si=$('signin2');if(si)si.onclick=api.signIn;const wb=$('wishb');if(wb)wb.onclick=toggleWish}
 async function toggleWish(){const id=sel.id,on=!wishes.has(id);try{await api.setWish(id,on);if(on)wishes.add(id);else wishes.delete(id);renderAll()}catch(e){setNotice(t('saveFail'))}}
 $('detail').addEventListener('click',async e=>{const d=e.target.dataset;if(d.edit){editing=d.edit;confirmId=null;renderDetail();$('fy').focus()}else if(d.del){confirmId=d.del;renderDetail()}else if(d.no){confirmId=null;renderDetail()}else if(d.yes){try{await api.delVisit(d.yes);const a=visits.get(sel.id).filter(v=>v.id!==d.yes);if(a.length)visits.set(sel.id,a);else visits.delete(sel.id);confirmId=null;renderAll()}catch(_){setNotice(t('saveFail'))}}});
 async function submit(e){e.preventDefault();const y=$('fy').value,m=+$('fm').value,d=+$('fd').value,err=$('ferr');if(m&&d&&new Date(Date.UTC(+y,m-1,d)).getUTCMonth()!==m-1){err.hidden=false;err.textContent=t('noDay');return}
