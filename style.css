@@ -116,7 +116,11 @@ ul.pv{margin:0;padding-inline-start:18px;color:var(--muted);font-size:13px;displ
 @media (max-width:760px){
   .mob{display:grid!important}
   #app.bigmap{grid-template-rows:minmax(0,74%) minmax(0,1fr)}
-  #app.focus .stats,#app.focus #notice{display:none}
+  #app.focus .stats,#app.focus #notice,#app.focus .cnt{display:none}
+  .filters{position:static;gap:6px;padding-block:8px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
   #app.bigmap .stats,#app.bigmap #notice{display:none}
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40%) minmax(0,1fr)}
   #panel{border-inline-start:0;border-top:1px solid var(--line)}

@@ -122,7 +122,7 @@ new ResizeObserver(resize).observe(wrap);matchMedia('(prefers-color-scheme:dark)
 
 /* panels */
 const VIEWS={log:'vLog',list:'vList',wish:'vWish',me:'vMe',share:'vShare',detail:'vDetail'};
-function setTab(x){tab=x;dirty=true;for(const k2 in VIEWS)$(VIEWS[k2]).hidden=k2!==x;$('app').classList.toggle('focus',['detail','share','me'].includes(x));renderTabs()}
+function setTab(x){tab=x;dirty=true;for(const k2 in VIEWS)$(VIEWS[k2]).hidden=k2!==x;$('app').classList.toggle('focus',x!=='log');renderTabs()}
 function renderTabs(){const items=pub?[['log','tabLog'],['list','tabList']]:[['log','tabLog'],['list','tabList'],['wish','tabWish'],['me','tabMe']];
   $('tabs').innerHTML=items.map(([k2,l])=>`<button role="tab" data-tab="${k2}" aria-selected="${tab===k2}">${t(l)}</button>`).join('')}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;sel=null;setTab(b.dataset.tab);if(b.dataset.tab==='me')renderMe()};
