@@ -32,6 +32,7 @@ a{color:var(--seal)}
 (function(){
   var X={
     zh:{c:'如有隐私相关的问题或删除数据的请求，可以在网站的“我的”页面直接删除账号，或通过 {g} 联系我们。',d:'最后更新：2027 年 1 月 2 日',h:'回到首页'},
+    'zh-Hant':{c:'如有隱私相關的問題或刪除資料的請求，可以在網站的「我的」頁面直接刪除帳號，或透過 {g} 聯絡我們。',d:'最後更新：2027 年 1 月 2 日',h:'回到首頁'},
     en:{c:'For privacy questions or data requests, delete your account from the Me page, or contact us through {g}.',d:'Last updated: 2 January 2027',h:'Go to home'},
     fr:{c:'Pour toute question ou demande concernant vos données, supprimez votre compte depuis la page Moi, ou contactez-nous via {g}.',d:'Dernière mise à jour : 2 janvier 2027',h:'Accueil'},
     es:{c:'Para preguntas o solicitudes sobre tus datos, elimina tu cuenta desde la página Yo o contáctanos a través de {g}.',d:'Última actualización: 2 de enero de 2027',h:'Ir al inicio'},
@@ -43,7 +44,7 @@ a{color:var(--seal)}
   var L=window.WHS_LANGS,I=window.WHS_I18N,sel=document.getElementById('lang');
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var saved;try{saved=JSON.parse(localStorage.getItem('whs-lang'))}catch(e){}
-  var lang=saved&&L[saved]?saved:((navigator.languages||[]).map(function(l){return l.slice(0,2)}).filter(function(l){return L[l]})[0]||'en');
+  var lang=saved&&L[saved]?saved:((navigator.languages||[]).map(function(l){l=l.toLowerCase();return /^zh-(hant|tw|hk|mo)/.test(l)?'zh-Hant':l.slice(0,2)}).filter(function(l){return L[l]})[0]||'en');
   sel.innerHTML=Object.keys(L).map(function(k){return '<option value="'+k+'">'+L[k]+'</option>'}).join('');
   function render(){
     var t=I[lang],x=X[lang];sel.value=lang;

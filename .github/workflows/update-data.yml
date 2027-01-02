@@ -14,6 +14,8 @@ jobs:
         with:
           node-version: 20
       - run: node tools/update-data.mjs
+      - run: npm install --no-save --no-package-lock opencc-js@1.4.2
+      - run: node tools/make-hant.mjs
       - run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"

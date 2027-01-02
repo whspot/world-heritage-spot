@@ -6,10 +6,10 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* language */
-const pick=()=>{const s=store.get('whs-lang');if(s&&LANGS[s])return s;for(const l of navigator.languages||[]){const b=l.slice(0,2);if(LANGS[b])return b}return 'en'};
+const pick=()=>{const s=store.get('whs-lang');if(s&&LANGS[s])return s;for(const l of navigator.languages||[]){const x=l.toLowerCase();if(/^zh-(hant|tw|hk|mo)/.test(x))return 'zh-Hant';const b=x.slice(0,2);if(LANGS[b])return b}return 'en'};
 let lang=pick(),names={},namesEn={},dn=null;
 const t=(k,v)=>{let s=I18N[lang][k]??I18N.en[k]??k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
-const cname=c=>{if(c==='XJ')return({zh:'耶路撒冷',ja:'エルサレム',fr:'Jérusalem',es:'Jerusalén',ru:'Иерусалим',ar:'القدس'})[lang]||'Jerusalem';try{return dn.of(c)||c}catch(e){return c}};
+const cname=c=>{if(c==='XJ')return({zh:'耶路撒冷','zh-Hant':'耶路撒冷',ja:'エルサレム',fr:'Jérusalem',es:'Jerusalén',ru:'Иерусалим',ar:'القدس'})[lang]||'Jerusalem';try{return dn.of(c)||c}catch(e){return c}};
 const sname=s=>(names[s.id]&&names[s.id][0])||(namesEn[s.id]&&namesEn[s.id][0])||'#'+s.id;
 const sdesc=s=>(names[s.id]&&names[s.id][1])||(namesEn[s.id]&&namesEn[s.id][1])||'';
 const short=s=>sname(s).split(/[：:（(，,]/)[0];
@@ -151,7 +151,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-signin]'))retur
 function openSite(s,zoom){if(tab!=='detail')backTo=tab;sel=s;editing=confirmId=null;setTab('detail');renderDetail();$('vDetail').scrollTop=0;if(zoom)fly(s.x,s.y,Math.max(k,1.3))}
 function dateFields(val){const now=new Date(),[y,m,d]=(val||'').split('-'),Y=y?+y:now.getFullYear(),Mo=val?(+m||0):now.getMonth()+1,D=val?(+d||0):now.getDate();let ys='';for(let i=now.getFullYear();i>=1950;i--)ys+=`<option${i===Y?' selected':''}>${i}</option>`;const mf=new Intl.DateTimeFormat(lang,{month:'short',timeZone:'UTC'});let ms=`<option value="0">${t('unknown')}</option>`;for(let i=1;i<=12;i++)ms+=`<option value="${i}"${i===Mo?' selected':''}>${esc(mf.format(Date.UTC(2024,i-1,1)))}</option>`;let ds=`<option value="0">${t('unknown')}</option>`;for(let i=1;i<=31;i++)ds+=`<option value="${i}"${i===D?' selected':''}>${i}</option>`;
   return `<div class="dates"><label class="f">${t('year')}<select id="fy">${ys}</select></label><label class="f">${t('month')}<select id="fm">${ms}</select></label><label class="f">${t('day')}<select id="fd">${ds}</select></label></div>`}
-function renderDetail(){const s=sel;if(!s)return;const vs=(visits.get(s.id)||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)),desc=sdesc(s),en=(namesEn[s.id]||[])[0],nm=sname(s),ul=['en','fr','es','ar','ru','zh'].includes(lang)?lang:'en';
+function renderDetail(){const s=sel;if(!s)return;const vs=(visits.get(s.id)||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)),desc=sdesc(s),en=(namesEn[s.id]||[])[0],nm=sname(s),ul=lang==='zh-Hant'?'zh':['en','fr','es','ar','ru','zh'].includes(lang)?lang:'en';
   const stamp=d=>{const[y,m,dd]=d.split('-');return `<div class="stamp" aria-hidden="true"><div>${y}<b>${m?(+m)+(dd?'/'+(+dd):''):'✓'}</b></div></div>`};
   let h=`<div class="block"><button class="back" id="back">${document.documentElement.dir==='rtl'?'→':'←'} ${t('back')}</button><div><h2>${esc(nm)}</h2>${en&&en!==nm?`<div class="en" dir="ltr">${esc(en)}</div>`:''}</div>
   <div class="meta"><span class="tag"><i class="c${s.cat}"></i>${t(['culturalLong','naturalLong','mixedLong'][s.cat])}</span><span>${esc(s.c.map(cname).join(', '))}</span><span>${t('inscribed',{n:s.year})}</span>${s.danger?`<span class="danger">${t('danger')}</span>`:''}</div>
